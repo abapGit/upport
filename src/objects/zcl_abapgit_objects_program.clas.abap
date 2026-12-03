@@ -813,7 +813,7 @@ CLASS zcl_abapgit_objects_program IMPLEMENTATION.
       ls_varikey-variant = <ls_vari>-variant.
 
       DELETE lt_local_varis WHERE variant = <ls_vari>-variant.
-      lv_exists_locally = xsdbool( sy-subrc = 0 ).
+      lv_exists_locally = boolc( sy-subrc = 0 ).
 
       lv_was_protected = set_vari_protection( is_vari    = ls_varikey
                                               iv_protect = abap_false ).
@@ -1157,7 +1157,7 @@ CLASS zcl_abapgit_objects_program IMPLEMENTATION.
 
 
   METHOD is_exit_include.
-    rv_is_exit_include = xsdbool(
+    rv_is_exit_include = boolc(
       iv_program CP 'LX*' OR iv_program CP 'SAPLX*' OR
       iv_program+1 CP '/LX*' OR iv_program+1 CP '/SAPLX*' ).
   ENDMETHOD.
@@ -1288,6 +1288,17 @@ CLASS zcl_abapgit_objects_program IMPLEMENTATION.
         zcx_abapgit_exception=>raise_t100( ).
       ENDIF.
 
+      " On older releases, RPY_DYNPRO_READ_NATIVE ignores sy-subrc of its D020T read: a screen without
+      " description in its original language gets the description read last in the same session.
+      " Newer releases have this fixed in the standard
+      SELECT SINGLE dtxt FROM d020t INTO ls_header-descript
+        WHERE prog = iv_program_name
+        AND dynr = <ls_d020s>-dnum
+        AND lang = ls_header-language.
+      IF sy-subrc <> 0.
+        CLEAR ls_header-descript.
+      ENDIF.
+
       "#2746: we need the dynpro fields in internal format:
       FREE lt_fieldlist_int.
 
@@ -1408,7 +1419,7 @@ CLASS zcl_abapgit_objects_program IMPLEMENTATION.
     IF io_xml IS BOUND.
       li_xml = io_xml.
     ELSE.
-      li_xml = NEW zcl_abapgit_xml_output( ).
+      CREATE OBJECT li_xml TYPE zcl_abapgit_xml_output.
     ENDIF.
 
     li_xml->add( iv_name = 'PROGDIR'
