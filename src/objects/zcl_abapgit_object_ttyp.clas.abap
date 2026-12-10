@@ -124,7 +124,7 @@ CLASS zcl_abapgit_object_ttyp IMPLEMENTATION.
 
     SELECT SINGLE typename FROM dd40l INTO lv_typename
       WHERE typename = ms_item-obj_name.
-    rv_bool = xsdbool( sy-subrc = 0 ).
+    rv_bool = boolc( sy-subrc = 0 ).
 
   ENDMETHOD.
 
@@ -234,7 +234,7 @@ CLASS zcl_abapgit_object_ttyp IMPLEMENTATION.
     io_xml->add( iv_name = 'DD43V'
                  ig_data = lt_dd43v ).
 
-    ls_extra-abap_language_version = get_abap_language_version( ).
+    ls_extra-abap_language_version = get_abap_language_version( ls_dd40v ).
 
     io_xml->add( iv_name = 'DD40L_EXTRA'
                  ig_data = ls_extra ).

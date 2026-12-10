@@ -89,7 +89,7 @@ CLASS zcl_abapgit_object_ddls IMPLEMENTATION.
 
     ASSIGN COMPONENT 'ABAP_LANGUAGE_VERSION' OF STRUCTURE cg_data TO <lg_abap_language_version>.
     IF sy-subrc = 0.
-      <lg_abap_language_version> = get_abap_language_version( ).
+      <lg_abap_language_version> = get_abap_language_version( cg_data ).
     ENDIF.
 
   ENDMETHOD.
@@ -446,7 +446,7 @@ CLASS zcl_abapgit_object_ddls IMPLEMENTATION.
         SELECT SINGLE ddlname FROM ('DDDDLSRC') INTO lv_ddlname
           WHERE ddlname = ms_item-obj_name
             AND as4local IN ('A', 'N').
-        rv_bool = xsdbool( sy-subrc = 0 ).
+        rv_bool = boolc( sy-subrc = 0 ).
       CATCH cx_sy_dynamic_osql_semantics.
         rv_bool = abap_false.
     ENDTRY.

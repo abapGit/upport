@@ -477,7 +477,7 @@ CLASS zcl_abapgit_object_doma IMPLEMENTATION.
 
     SELECT SINGLE domname FROM dd01l INTO lv_domname
       WHERE domname = ms_item-obj_name.
-    rv_bool = xsdbool( sy-subrc = 0 ).
+    rv_bool = boolc( sy-subrc = 0 ).
 
   ENDMETHOD.
 
@@ -617,7 +617,7 @@ CLASS zcl_abapgit_object_doma IMPLEMENTATION.
       io_xml->add( iv_name = 'DD07V_TAB'
                    ig_data = lt_dd07v ).
 
-      ls_extra-abap_language_version = get_abap_language_version( ).
+      ls_extra-abap_language_version = get_abap_language_version( ls_dd01v ).
 
       io_xml->add( iv_name = 'DD01L_EXTRA'
                    ig_data = ls_extra ).
