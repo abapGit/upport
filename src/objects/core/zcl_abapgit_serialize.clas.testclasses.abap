@@ -35,7 +35,7 @@ CLASS ltd_settings IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD zif_abapgit_persist_settings~read.
-    ro_settings = NEW #( ).
+    CREATE OBJECT ro_settings.
     ro_settings->set_parallel_proc_disabled( mv_parallel_proc_disabled ).
     ro_settings->set_experimental_features( mv_experimental_features ).
   ENDMETHOD.
@@ -141,7 +141,7 @@ CLASS ltd_environment IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD zif_abapgit_environment~check_parallel_processing.
-    rv_checked = xsdbool( iv_group = mv_group ).
+    rv_checked = boolc( iv_group = mv_group ).
   ENDMETHOD.
 
   METHOD set_server_group.
@@ -285,6 +285,9 @@ CLASS ltd_exit IMPLEMENTATION.
   METHOD zif_abapgit_exit~validate_before_push.
   ENDMETHOD.
 
+  METHOD zif_abapgit_exit~adjust_pull_decisions.
+  ENDMETHOD.
+
   METHOD zif_abapgit_exit~validate_after_push.
   ENDMETHOD.
 
@@ -349,14 +352,14 @@ CLASS ltcl_determine_server_group IMPLEMENTATION.
 
   METHOD setup.
 
-    mo_environment_double = NEW #( ).
+    CREATE OBJECT mo_environment_double.
     zcl_abapgit_injector=>set_environment( mo_environment_double ).
 
-    mo_exit = NEW #( ).
+    CREATE OBJECT mo_exit.
     zcl_abapgit_injector=>set_exit( mo_exit ).
 
     TRY.
-        mo_cut = NEW #( ).
+        CREATE OBJECT mo_cut.
       CATCH zcx_abapgit_exception.
         cl_abap_unit_assert=>fail( 'Error creating serializer' ).
     ENDTRY.
@@ -476,20 +479,20 @@ CLASS ltcl_determine_max_processes IMPLEMENTATION.
 
   METHOD setup.
 
-    mo_settings_double = NEW #( ).
+    CREATE OBJECT mo_settings_double.
     zcl_abapgit_persist_injector=>set_settings( mo_settings_double ).
 
-    mo_environment_double = NEW #( ).
+    CREATE OBJECT mo_environment_double.
     zcl_abapgit_injector=>set_environment( mo_environment_double ).
 
-    mo_function_module_double = NEW #( ).
+    CREATE OBJECT mo_function_module_double.
     zcl_abapgit_injector=>set_function_module( mo_function_module_double ).
 
-    mo_exit = NEW #( ).
+    CREATE OBJECT mo_exit.
     zcl_abapgit_injector=>set_exit( mo_exit ).
 
     TRY.
-        mo_cut = NEW #( ).
+        CREATE OBJECT mo_cut.
       CATCH zcx_abapgit_exception.
         cl_abap_unit_assert=>fail( 'Error creating serializer' ).
     ENDTRY.
@@ -660,8 +663,8 @@ CLASS ltcl_determine_max_processes IMPLEMENTATION.
   METHOD when_determine_max_processes.
 
     mv_act_processes = mo_cut->determine_max_processes(
-                           iv_force_sequential = iv_force_sequential
-                           iv_package          = 'ZDUMMY' ).
+      iv_force_sequential = iv_force_sequential
+      iv_package          = 'ZDUMMY' ).
 
   ENDMETHOD.
 
@@ -706,13 +709,15 @@ CLASS ltcl_serialize IMPLEMENTATION.
 
     " Per-object mode, whatever the settings in the database say about SERIALIZE_BATCH
     mi_previous_settings = zcl_abapgit_persist_factory=>get_settings( ).
-    mo_settings_double = NEW #( ).
+    CREATE OBJECT mo_settings_double.
     zcl_abapgit_persist_injector=>set_settings( mo_settings_double ).
 
     mo_dot = zcl_abapgit_dot_abapgit=>build_default( ).
 
     TRY.
-        mo_cut = NEW #( io_dot_abapgit = mo_dot ).
+        CREATE OBJECT mo_cut
+          EXPORTING
+            io_dot_abapgit = mo_dot.
       CATCH zcx_abapgit_exception.
         cl_abap_unit_assert=>fail( 'Error creating serializer' ).
     ENDTRY.
@@ -766,13 +771,13 @@ CLASS ltcl_serialize IMPLEMENTATION.
     <ls_tadir>-object   = 'ABCD'.
     <ls_tadir>-obj_name = 'OBJECT'.
 
-    li_log1 = NEW zcl_abapgit_log( ).
+    CREATE OBJECT li_log1 TYPE zcl_abapgit_log.
     mo_cut->serialize(
       it_tadir            = lt_tadir
       ii_log              = li_log1
       iv_force_sequential = abap_true ).
 
-    li_log2 = NEW zcl_abapgit_log( ).
+    CREATE OBJECT li_log2 TYPE zcl_abapgit_log.
     mo_cut->serialize(
       it_tadir            = lt_tadir
       ii_log              = li_log2
@@ -820,14 +825,14 @@ CLASS ltcl_serialize IMPLEMENTATION.
     <ls_tadir>-obj_name = 'ZCL_TEST_IGNORE'.
     <ls_tadir>-devclass = '$ZTEST'.
 
-    li_log1 = NEW zcl_abapgit_log( ).
+    CREATE OBJECT li_log1 TYPE zcl_abapgit_log.
     mo_cut->serialize(
       iv_package          = '$ZTEST'
       it_tadir            = lt_tadir
       ii_log              = li_log1
       iv_force_sequential = abap_true ).
 
-    li_log2 = NEW zcl_abapgit_log( ).
+    CREATE OBJECT li_log2 TYPE zcl_abapgit_log.
     mo_cut->serialize(
       iv_package          = '$ZTEST'
       it_tadir            = lt_tadir
@@ -883,9 +888,13 @@ CLASS ltcl_i18n IMPLEMENTATION.
     " ls_data-i18n_languages needs to be initial to get classic I18N data
 
     TRY.
-        mo_dot_abapgit = NEW #( is_data = ls_data ).
+        CREATE OBJECT mo_dot_abapgit
+          EXPORTING
+            is_data = ls_data.
 
-        mo_cut = NEW #( io_dot_abapgit = mo_dot_abapgit ).
+        CREATE OBJECT mo_cut
+          EXPORTING
+            io_dot_abapgit = mo_dot_abapgit.
       CATCH zcx_abapgit_exception.
         cl_abap_unit_assert=>fail( 'Error creating serializer' ).
     ENDTRY.
@@ -922,7 +931,9 @@ CLASS ltcl_i18n IMPLEMENTATION.
 
     lv_xml = zcl_abapgit_convert=>xstring_to_string_utf8( <ls_result>-file-data ).
 
-    lo_input = NEW #( iv_xml = lv_xml ).
+    CREATE OBJECT lo_input
+      EXPORTING
+        iv_xml = lv_xml.
 
     lo_input->zif_abapgit_xml_input~read( EXPORTING iv_name = 'DD02V'
                                           CHANGING  cg_data = ls_dd02v ).
@@ -968,7 +979,7 @@ CLASS ltcl_determine_batch_size IMPLEMENTATION.
 
   METHOD setup.
     TRY.
-        mo_cut = NEW #( ).
+        CREATE OBJECT mo_cut.
       CATCH zcx_abapgit_exception.
         cl_abap_unit_assert=>fail( 'Error creating serializer' ).
     ENDTRY.
@@ -1030,12 +1041,14 @@ CLASS ltcl_serialize_batch IMPLEMENTATION.
   METHOD setup.
 
     mi_previous_settings = zcl_abapgit_persist_factory=>get_settings( ).
-    mo_settings_double = NEW #( ).
+    CREATE OBJECT mo_settings_double.
     mo_settings_double->set_experimental_features( zcl_abapgit_serialize=>c_feature_batch ).
     zcl_abapgit_persist_injector=>set_settings( mo_settings_double ).
 
     TRY.
-        mo_cut = NEW #( io_dot_abapgit = zcl_abapgit_dot_abapgit=>build_default( ) ).
+        CREATE OBJECT mo_cut
+          EXPORTING
+            io_dot_abapgit = zcl_abapgit_dot_abapgit=>build_default( ).
       CATCH zcx_abapgit_exception.
         cl_abap_unit_assert=>fail( 'Error creating serializer' ).
     ENDTRY.
@@ -1094,7 +1107,7 @@ CLASS ltcl_serialize_batch IMPLEMENTATION.
     <ls_tadir>-path       = 'foobar'.
     <ls_tadir>-masterlang = sy-langu.
 
-    li_log = NEW zcl_abapgit_log( ).
+    CREATE OBJECT li_log TYPE zcl_abapgit_log.
     lt_files = mo_cut->serialize(
       it_tadir            = lt_tadir
       ii_log              = li_log
@@ -1105,7 +1118,7 @@ CLASS ltcl_serialize_batch IMPLEMENTATION.
       act = li_log->count( )
       exp = 0 ).
 
-    li_log = NEW zcl_abapgit_log( ).
+    CREATE OBJECT li_log TYPE zcl_abapgit_log.
     lt_files = mo_cut->serialize(
       it_tadir            = lt_tadir
       ii_log              = li_log
@@ -1280,17 +1293,17 @@ CLASS ltcl_serialize_batch_tasks IMPLEMENTATION.
   METHOD setup.
 
     mi_previous_settings = zcl_abapgit_persist_factory=>get_settings( ).
-    mo_settings_double = NEW #( ).
+    CREATE OBJECT mo_settings_double.
     mo_settings_double->set_experimental_features( zcl_abapgit_serialize=>c_feature_batch ).
     zcl_abapgit_persist_injector=>set_settings( mo_settings_double ).
 
     TRY.
-        mo_cut = NEW #( ).
+        CREATE OBJECT mo_cut.
       CATCH zcx_abapgit_exception.
         cl_abap_unit_assert=>fail( 'Error creating serializer' ).
     ENDTRY.
 
-    mi_log = NEW zcl_abapgit_log( ).
+    CREATE OBJECT mi_log TYPE zcl_abapgit_log.
 
   ENDMETHOD.
 
@@ -1343,6 +1356,7 @@ CLASS ltcl_serialize_batch_tasks IMPLEMENTATION.
     DATA: lt_files TYPE zif_abapgit_definitions=>ty_files_item_tt,
           lt_first TYPE zcl_abapgit_serialize=>ty_parallel_objects,
           lt_last  TYPE zcl_abapgit_serialize=>ty_parallel_objects.
+    DATA lv_act TYPE abap_bool.
 
     mo_cut->mv_batch_size = 0.
 
@@ -1358,8 +1372,9 @@ CLASS ltcl_serialize_batch_tasks IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = lines( lt_first )
       exp = 15 ).
+    lv_act = boolc( lines( lt_last ) <= 4 ).
     cl_abap_unit_assert=>assert_equals(
-      act = xsdbool( lines( lt_last ) <= 4 )
+      act = lv_act
       exp = abap_true ).
 
   ENDMETHOD.
@@ -1427,7 +1442,7 @@ CLASS ltcl_serialize_batch_tasks IMPLEMENTATION.
           ii_log   = mi_log ).
         cl_abap_unit_assert=>fail( 'Incomplete serialization must raise' ).
       CATCH zcx_abapgit_exception INTO lx_error.
-        lv_found = xsdbool( lx_error->get_text( ) CS '4 objects outstanding' ).
+        lv_found = boolc( lx_error->get_text( ) CS '4 objects outstanding' ).
         cl_abap_unit_assert=>assert_equals(
           act = lv_found
           exp = abap_true ).
@@ -1467,7 +1482,7 @@ CLASS ltcl_serialize_batch_tasks IMPLEMENTATION.
           ii_log   = mi_log ).
         cl_abap_unit_assert=>fail( 'Incomplete serialization must raise' ).
       CATCH zcx_abapgit_exception INTO lx_error.
-        lv_found = xsdbool( lx_error->get_text( ) CS '2 objects outstanding' ).
+        lv_found = boolc( lx_error->get_text( ) CS '2 objects outstanding' ).
         cl_abap_unit_assert=>assert_equals(
           act = lv_found
           exp = abap_true ).
@@ -1500,8 +1515,8 @@ CLASS ltcl_filter_unsupported IMPLEMENTATION.
 
   METHOD setup.
 
-    mo_cut = NEW #( ).
-    mi_log = NEW zcl_abapgit_log( ).
+    CREATE OBJECT mo_cut.
+    CREATE OBJECT mi_log TYPE zcl_abapgit_log.
     mo_cut->mi_log = mi_log.
 
   ENDMETHOD.

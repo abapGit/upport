@@ -169,7 +169,7 @@ CLASS zcl_abapgit_data_deserializer IMPLEMENTATION.
       iv_obj_name = |{ iv_tabname }| ).
 
     READ TABLE lt_packages TRANSPORTING NO FIELDS WITH TABLE KEY table_line = lv_package.
-    rv_is_included = xsdbool( sy-subrc = 0 ).
+    rv_is_included = boolc( sy-subrc = 0 ).
 
   ENDMETHOD.
 
@@ -237,6 +237,7 @@ CLASS zcl_abapgit_data_deserializer IMPLEMENTATION.
 
     FIELD-SYMBOLS <lg_tab> TYPE ANY TABLE.
 
+    " Keep in this method: SAP CVA (check 1118) only accepts the check in the method of the dynamic SELECT
     TRY.
         lv_table = cl_abap_dyn_prg=>check_table_name_str(
           val      = iv_name
@@ -269,6 +270,7 @@ CLASS zcl_abapgit_data_deserializer IMPLEMENTATION.
       zcx_abapgit_exception=>raise( |Table { iv_name } not found for data deserialization| ).
     ENDIF.
 
+    " Keep in this method: SAP CVA (check 1118) only accepts the check in the method of the dynamic SELECT
     TRY.
         lv_table = cl_abap_dyn_prg=>check_table_name_str(
           val      = iv_name
@@ -350,7 +352,7 @@ CLASS zcl_abapgit_data_deserializer IMPLEMENTATION.
       ASSIGN ls_result-updates->* TO <lt_upd>.
 
       " No transport entries without any record changes
-      lv_changed = xsdbool( lines( <lt_ins> ) > 0 OR lines( <lt_upd> ) > 0 OR lines( <lt_del> ) > 0 ).
+      lv_changed = boolc( lines( <lt_ins> ) > 0 OR lines( <lt_upd> ) > 0 OR lines( <lt_del> ) > 0 ).
 
       IF lv_changed = abap_true AND is_table_transported( ls_result-name ) = abap_true.
         IF zcl_abapgit_data_utils=>is_customizing_table( ls_result-name ) = abap_true.

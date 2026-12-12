@@ -262,6 +262,7 @@ CLASS zcl_abapgit_objects_generic IMPLEMENTATION.
     lv_primary = get_primary_table( ).
 
     LOOP AT mt_object_table ASSIGNING <ls_table>.
+      " Keep in this method: SAP CVA (check 1118) only accepts the check in the method of the dynamic SELECT
       TRY.
           lv_table = cl_abap_dyn_prg=>check_table_name_str(
             val      = <ls_table>-tobj_name
@@ -315,6 +316,7 @@ CLASS zcl_abapgit_objects_generic IMPLEMENTATION.
 
     LOOP AT mt_object_table ASSIGNING <ls_table>.
 
+      " Keep in this method: SAP CVA (check 1118) only accepts the check in the method of the dynamic SELECT
       TRY.
           lv_table = cl_abap_dyn_prg=>check_table_name_str(
             val      = <ls_table>-tobj_name
@@ -357,8 +359,8 @@ CLASS zcl_abapgit_objects_generic IMPLEMENTATION.
 
     FIELD-SYMBOLS: <lg_table_line> TYPE any.
 
-
     lv_primary = get_primary_table( ).
+    " Keep in this method: SAP CVA (check 1118) only accepts the check in the method of the dynamic SELECT
     TRY.
         lv_table = cl_abap_dyn_prg=>check_table_name_str(
           val      = lv_primary
@@ -373,7 +375,7 @@ CLASS zcl_abapgit_objects_generic IMPLEMENTATION.
     ASSIGN lr_table_line->* TO <lg_table_line>.
 
     SELECT SINGLE * FROM (lv_table) INTO <lg_table_line> WHERE (lv_where_clause).
-    rv_bool = xsdbool( sy-dbcnt > 0 ).
+    rv_bool = boolc( sy-dbcnt > 0 ).
 
   ENDMETHOD.
 
@@ -580,6 +582,7 @@ CLASS zcl_abapgit_objects_generic IMPLEMENTATION.
 
     LOOP AT mt_object_table ASSIGNING <ls_object_table>.
 
+      " Keep in this method: SAP CVA (check 1118) only accepts the check in the method of the dynamic SELECT
       TRY.
           lv_table = cl_abap_dyn_prg=>check_table_name_str(
             val      = <ls_object_table>-tobj_name
@@ -619,8 +622,8 @@ CLASS zcl_abapgit_objects_generic IMPLEMENTATION.
 
     FIELD-SYMBOLS: <lt_data> TYPE STANDARD TABLE.
 
-
     lv_primary = get_primary_table( ).
+    " Keep in this method: SAP CVA (check 1118) only accepts the check in the method of the dynamic SELECT
     TRY.
         lv_table = cl_abap_dyn_prg=>check_table_name_str(
           val      = lv_primary
