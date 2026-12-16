@@ -343,11 +343,9 @@ CLASS zcl_abapgit_object_pdws IMPLEMENTATION.
 
   METHOD get_generic.
 
-    CREATE OBJECT ro_generic TYPE lcl_generic_pdws
-      EXPORTING
-        is_item        = ms_item
-        iv_language    = mv_language
-        io_field_rules = get_field_rules( ).
+    ro_generic = NEW lcl_generic_pdws( is_item = ms_item
+                                       iv_language = mv_language
+                                       io_field_rules = get_field_rules( ) ).
 
   ENDMETHOD.
 
@@ -514,7 +512,7 @@ CLASS zcl_abapgit_object_pdws IMPLEMENTATION.
       WHERE wfd_id = lv_wfd_id
         AND version = c_transport_version
         AND exetyp = c_exetyp_definition.
-    rv_active = boolc( sy-subrc = 0 AND lv_activ = abap_true ).
+    rv_active = xsdbool( sy-subrc = 0 AND lv_activ = abap_true ).
 
   ENDMETHOD.
 
