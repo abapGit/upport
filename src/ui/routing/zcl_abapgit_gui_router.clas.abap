@@ -567,7 +567,7 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
 
     lt_r_trkorr = zcl_abapgit_ui_factory=>get_popups( )->popup_select_wb_tc_tr_and_tsk( ).
 
-    ro_filter = NEW #( ).
+    CREATE OBJECT ro_filter.
     ro_filter->set_filter_values( iv_package  = li_repo->get_package( )
                                   it_r_trkorr = lt_r_trkorr ).
 
@@ -647,7 +647,7 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
     IF iv_line CO '0123456789'.
       lv_line_number = iv_line.
     ENDIF.
-    lv_new_window = xsdbool( iv_new_window IS NOT INITIAL ).
+    lv_new_window = boolc( iv_new_window IS NOT INITIAL ).
 
     TRY.
         li_html_viewer = zcl_abapgit_ui_core_factory=>get_html_viewer( ).
@@ -739,9 +739,6 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
       WHEN zif_abapgit_definitions=>c_action-repo_newoffline.                 " New offline repo
         rs_handled-page  = zcl_abapgit_gui_page_addofflin=>create( ).
         rs_handled-state = zcl_abapgit_gui=>c_event_state-new_page.
-      WHEN zif_abapgit_definitions=>c_action-repo_add_all_obj_to_trans_req.   " Add objects to transport
-        zcl_abapgit_transport=>add_all_objects_to_trans_req( lv_key ).
-        rs_handled-state = zcl_abapgit_gui=>c_event_state-re_render.
       WHEN zif_abapgit_definitions=>c_action-repo_refresh.                    " Repo refresh
         zcl_abapgit_services_repo=>refresh( lv_key ).
         rs_handled-state = zcl_abapgit_gui=>c_event_state-re_render.
@@ -892,7 +889,7 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
     lt_r_trkorr = zcl_abapgit_ui_factory=>get_popups( )->popup_select_wb_tc_tr_and_tsk( ).
     li_repo = zcl_abapgit_repo_srv=>get_instance( )->get( iv_key ).
     li_repo->refresh( ).
-    lo_obj_filter_trans = NEW #( ).
+    CREATE OBJECT lo_obj_filter_trans.
     lo_obj_filter_trans->set_filter_values( iv_package  = li_repo->get_package( )
                                             it_r_trkorr = lt_r_trkorr ).
 
@@ -908,6 +905,7 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
 
     DATA: lv_key            TYPE zif_abapgit_persistence=>ty_repo-key,
           li_repo           TYPE REF TO zif_abapgit_repo,
+          li_log            TYPE REF TO zif_abapgit_log,
           lv_path           TYPE string,
           lv_dest           TYPE rfcdest,
           lv_xstr           TYPE xstring,
@@ -979,7 +977,12 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
         ENDCASE.
       WHEN zif_abapgit_definitions=>c_action-zip_export.                      " Export repo as ZIP
         li_repo = zcl_abapgit_repo_srv=>get_instance( )->get( lv_key ).
-        lv_xstr = zcl_abapgit_zip=>encode_files( li_repo->get_files_local( ) ).
+        CREATE OBJECT li_log TYPE zcl_abapgit_log.
+        li_log->set_title( 'Zip Export Log' ).
+        lv_xstr = zcl_abapgit_zip=>encode_files( li_repo->get_files_local( li_log ) ).
+        IF li_log->count( ) > 0.
+          zcl_abapgit_log_viewer=>show_log( li_log ).
+        ENDIF.
         file_download( iv_package = li_repo->get_package( )
                        iv_xstr    = lv_xstr ).
         rs_handled-state = zcl_abapgit_gui=>c_event_state-no_more_act.
