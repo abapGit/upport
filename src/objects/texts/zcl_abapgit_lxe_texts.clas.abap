@@ -498,7 +498,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
           sapgparam_error = 1                " Error requesting profile parameter
           OTHERS          = 2.
       IF sy-subrc <> 0.
-        zcx_abapgit_exception=>raise( 'Fail to get system SYSTEM_INSTALLED_LANGUAGES' ).
+        zcx_abapgit_exception=>raise( 'Error getting installed languages' ).
       ENDIF.
 
       lt_language_filter = zcl_abapgit_factory=>get_environment( )->get_system_language_filter( ).
@@ -511,7 +511,11 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
           CONTINUE.
         ENDIF.
 
-        lv_laiso = langu_to_laiso_safe( lv_langu ).
+        TRY.
+            lv_laiso = langu_to_laiso_safe( lv_langu ).
+          CATCH zcx_abapgit_exception.
+            zcx_abapgit_exception=>raise( 'Missing language mapping for "{ lv_langu }". Please open an issue.' ).
+        ENDTRY.
         APPEND lv_laiso TO gt_installed_languages_cache.
       ENDDO.
     ENDIF.
@@ -627,7 +631,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
 
     TRY.
         li_cts_api = zcl_abapgit_factory=>get_cts_api( ).
-        rv_result = xsdbool( li_cts_api->is_chrec_possible_for_package( |{ iv_package }| ) = abap_false ).
+        rv_result = boolc( li_cts_api->is_chrec_possible_for_package( |{ iv_package }| ) = abap_false ).
       CATCH zcx_abapgit_exception ##NO_HANDLER.
     ENDTRY.
 
@@ -819,8 +823,10 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
 
     LOOP AT mo_i18n_params->ms_params-translation_languages INTO lv_lang.
       lv_lang = to_lower( lv_lang ).
-      lo_po_file = NEW #( iv_suppress_comments = mo_i18n_params->ms_params-suppress_po_comments
-                          iv_lang = lv_lang ).
+      CREATE OBJECT lo_po_file
+        EXPORTING
+          iv_suppress_comments = mo_i18n_params->ms_params-suppress_po_comments
+          iv_lang              = lv_lang.
       LOOP AT lt_lxe_texts ASSIGNING <ls_translation>.
         IF iso4_to_iso2( <ls_translation>-target_lang ) = lv_lang.
           lo_po_file->push_text_pairs(
@@ -927,7 +933,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
     mi_xml_in      = ii_xml.
     mo_files       = io_files.
 
-    mv_local_package = xsdbool( iv_object_type = 'DEVC' AND is_local_package( iv_object_name ) = abap_true ).
+    mv_local_package = boolc( iv_object_type = 'DEVC' AND is_local_package( iv_object_name ) = abap_true ).
 
     " MAYBE TODO: see comment in serialize
 
@@ -958,7 +964,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
     mi_xml_out     = ii_xml.
     mo_files       = io_files.
 
-    mv_local_package = xsdbool( iv_object_type = 'DEVC' AND is_local_package( iv_object_name ) = abap_true ).
+    mv_local_package = boolc( iv_object_type = 'DEVC' AND is_local_package( iv_object_name ) = abap_true ).
 
     " MAYBE TODO
     " if other formats are needed, including the old in-XML approach
