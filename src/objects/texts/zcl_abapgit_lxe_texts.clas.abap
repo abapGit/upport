@@ -631,7 +631,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
 
     TRY.
         li_cts_api = zcl_abapgit_factory=>get_cts_api( ).
-        rv_result = xsdbool( li_cts_api->is_chrec_possible_for_package( |{ iv_package }| ) = abap_false ).
+        rv_result = boolc( li_cts_api->is_chrec_possible_for_package( |{ iv_package }| ) = abap_false ).
       CATCH zcx_abapgit_exception ##NO_HANDLER.
     ENDTRY.
 
@@ -823,8 +823,10 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
 
     LOOP AT mo_i18n_params->ms_params-translation_languages INTO lv_lang.
       lv_lang = to_lower( lv_lang ).
-      lo_po_file = NEW #( iv_suppress_comments = mo_i18n_params->ms_params-suppress_po_comments
-                          iv_lang = lv_lang ).
+      CREATE OBJECT lo_po_file
+        EXPORTING
+          iv_suppress_comments = mo_i18n_params->ms_params-suppress_po_comments
+          iv_lang              = lv_lang.
       LOOP AT lt_lxe_texts ASSIGNING <ls_translation>.
         IF iso4_to_iso2( <ls_translation>-target_lang ) = lv_lang.
           lo_po_file->push_text_pairs(
@@ -880,8 +882,12 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
   METHOD write_lxe_object_text_pair.
 
     DATA:
-      lv_status TYPE lxestatprc,
-      lv_error  TYPE lxestring.
+      lv_status     TYPE lxestatprc,
+      lv_error      TYPE lxestring,
+      lt_text_pairs LIKE it_pcx_s1.
+
+    " LXE sorts the table for some types (TLGS), but importing parameters are write-protected
+    lt_text_pairs = it_pcx_s1.
 
     TRY.
         CALL FUNCTION 'LXE_OBJ_TEXT_PAIR_WRITE'
@@ -895,7 +901,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
             pstatus   = lv_status
             err_msg   = lv_error  " doesn't exist in NW <= 750
           TABLES
-            lt_pcx_s1 = it_pcx_s1.
+            lt_pcx_s1 = lt_text_pairs.
         IF lv_error IS NOT INITIAL.
           zcx_abapgit_exception=>raise( lv_error ).
         ENDIF.
@@ -912,7 +918,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
           IMPORTING
             pstatus   = lv_status
           TABLES
-            lt_pcx_s1 = it_pcx_s1.
+            lt_pcx_s1 = lt_text_pairs.
 
     ENDTRY.
 
@@ -931,7 +937,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
     mi_xml_in      = ii_xml.
     mo_files       = io_files.
 
-    mv_local_package = xsdbool( iv_object_type = 'DEVC' AND is_local_package( iv_object_name ) = abap_true ).
+    mv_local_package = boolc( iv_object_type = 'DEVC' AND is_local_package( iv_object_name ) = abap_true ).
 
     " MAYBE TODO: see comment in serialize
 
@@ -962,7 +968,7 @@ CLASS zcl_abapgit_lxe_texts IMPLEMENTATION.
     mi_xml_out     = ii_xml.
     mo_files       = io_files.
 
-    mv_local_package = xsdbool( iv_object_type = 'DEVC' AND is_local_package( iv_object_name ) = abap_true ).
+    mv_local_package = boolc( iv_object_type = 'DEVC' AND is_local_package( iv_object_name ) = abap_true ).
 
     " MAYBE TODO
     " if other formats are needed, including the old in-XML approach
