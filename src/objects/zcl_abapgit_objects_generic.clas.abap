@@ -45,6 +45,17 @@ CLASS zcl_abapgit_objects_generic DEFINITION
     DATA mv_language TYPE spras .
 
     METHODS after_import .
+    METHODS apply_clear_logic
+      IMPORTING
+        !iv_table TYPE objsl-tobj_name
+      CHANGING
+        !ct_data  TYPE STANDARD TABLE .
+    METHODS apply_fill_logic
+      IMPORTING
+        !iv_table   TYPE objsl-tobj_name
+        !iv_package TYPE devclass
+      CHANGING
+        !ct_data    TYPE STANDARD TABLE .
     METHODS before_export .
     METHODS corr_insert
       IMPORTING
@@ -90,18 +101,6 @@ CLASS zcl_abapgit_objects_generic DEFINITION
   PRIVATE SECTION.
 
     DATA mo_field_rules TYPE REF TO zif_abapgit_field_rules .
-
-    METHODS apply_clear_logic
-      IMPORTING
-        !iv_table TYPE objsl-tobj_name
-      CHANGING
-        !ct_data  TYPE STANDARD TABLE .
-    METHODS apply_fill_logic
-      IMPORTING
-        !iv_table   TYPE objsl-tobj_name
-        !iv_package TYPE devclass
-      CHANGING
-        !ct_data    TYPE STANDARD TABLE .
 ENDCLASS.
 
 
@@ -375,7 +374,7 @@ CLASS zcl_abapgit_objects_generic IMPLEMENTATION.
     ASSIGN lr_table_line->* TO <lg_table_line>.
 
     SELECT SINGLE * FROM (lv_table) INTO <lg_table_line> WHERE (lv_where_clause).
-    rv_bool = xsdbool( sy-dbcnt > 0 ).
+    rv_bool = boolc( sy-dbcnt > 0 ).
 
   ENDMETHOD.
 
