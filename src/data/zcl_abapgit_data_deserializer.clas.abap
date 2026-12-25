@@ -169,7 +169,7 @@ CLASS zcl_abapgit_data_deserializer IMPLEMENTATION.
       iv_obj_name = |{ iv_tabname }| ).
 
     READ TABLE lt_packages TRANSPORTING NO FIELDS WITH TABLE KEY table_line = lv_package.
-    rv_is_included = boolc( sy-subrc = 0 ).
+    rv_is_included = xsdbool( sy-subrc = 0 ).
 
   ENDMETHOD.
 
@@ -352,7 +352,7 @@ CLASS zcl_abapgit_data_deserializer IMPLEMENTATION.
       ASSIGN ls_result-updates->* TO <lt_upd>.
 
       " No transport entries without any record changes
-      lv_changed = boolc( lines( <lt_ins> ) > 0 OR lines( <lt_upd> ) > 0 OR lines( <lt_del> ) > 0 ).
+      lv_changed = xsdbool( lines( <lt_ins> ) > 0 OR lines( <lt_upd> ) > 0 OR lines( <lt_del> ) > 0 ).
 
       IF lv_changed = abap_true AND is_table_transported( ls_result-name ) = abap_true.
         IF zcl_abapgit_data_utils=>is_customizing_table( ls_result-name ) = abap_true.
