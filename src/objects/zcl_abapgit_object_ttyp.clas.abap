@@ -38,21 +38,21 @@ CLASS zcl_abapgit_object_ttyp IMPLEMENTATION.
 
     CASE is_dd40v-rowkind.
       WHEN 'S'.
-        rv_needs = xsdbool( is_dd40v-datatype <> 'STRU'
+        rv_needs = boolc( is_dd40v-datatype <> 'STRU'
           OR is_dd40v-leng IS NOT INITIAL
           OR is_dd40v-decimals IS NOT INITIAL ).
       WHEN 'L'.
-        rv_needs = xsdbool( is_dd40v-datatype <> 'TTYP'
+        rv_needs = boolc( is_dd40v-datatype <> 'TTYP'
           OR is_dd40v-leng IS NOT INITIAL
           OR is_dd40v-decimals IS NOT INITIAL ).
       WHEN 'R'.
         " Some active entries have an initial reftype, which only the accumulate fills
-        rv_needs = xsdbool( is_dd40v-datatype <> 'REF'
+        rv_needs = boolc( is_dd40v-datatype <> 'REF'
           OR is_dd40v-reftype IS INITIAL
           OR ( is_dd40v-reftype <> 'B'
             AND ( is_dd40v-leng IS NOT INITIAL OR is_dd40v-decimals IS NOT INITIAL ) ) ).
       WHEN space.
-        rv_needs = xsdbool( is_dd40v-rowtype IS NOT INITIAL ).
+        rv_needs = boolc( is_dd40v-rowtype IS NOT INITIAL ).
       WHEN OTHERS.
         rv_needs = abap_true.
     ENDCASE.
@@ -165,7 +165,7 @@ CLASS zcl_abapgit_object_ttyp IMPLEMENTATION.
 
     SELECT SINGLE typename FROM dd40l INTO lv_typename
       WHERE typename = ms_item-obj_name.
-    rv_bool = xsdbool( sy-subrc = 0 ).
+    rv_bool = boolc( sy-subrc = 0 ).
 
   ENDMETHOD.
 
