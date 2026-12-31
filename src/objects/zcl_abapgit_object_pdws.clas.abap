@@ -437,7 +437,7 @@ CLASS zcl_abapgit_object_pdws IMPLEMENTATION.
       WHERE wfd_id = lv_wfd_id
         AND version = c_transport_version
         AND exetyp = c_exetyp_definition.
-    rv_active = xsdbool( sy-subrc = 0 AND lv_activ = abap_true ).
+    rv_active = boolc( sy-subrc = 0 AND lv_activ = abap_true ).
 
   ENDMETHOD.
 
