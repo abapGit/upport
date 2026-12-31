@@ -403,16 +403,14 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
 
     IF li_repo->get_local_settings( )-code_inspector_check_variant IS NOT INITIAL.
 
-      TRY.
-          ri_page = zcl_abapgit_gui_page_code_insp=>create(
-            ii_repo                  = li_repo
-            iv_raise_when_no_results = abap_true
-            iv_followup_action       = zcl_abapgit_gui_page_codi_base=>c_actions-patch
-            iv_changed_by            = lv_user ).
-
-        CATCH zcx_abapgit_exception.
-          lv_sci_result = zif_abapgit_definitions=>c_sci_result-passed.
-      ENDTRY.
+      ri_page = zcl_abapgit_gui_page_code_insp=>create(
+        ii_repo                  = li_repo
+        iv_skip_when_no_results  = abap_true
+        iv_followup_action       = zcl_abapgit_gui_page_codi_base=>c_actions-patch
+        iv_changed_by            = lv_user ).
+      IF ri_page IS INITIAL.
+        lv_sci_result = zif_abapgit_definitions=>c_sci_result-passed.
+      ENDIF.
 
     ENDIF.
 
@@ -463,16 +461,14 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
 
     IF li_repo->get_local_settings( )-code_inspector_check_variant IS NOT INITIAL.
 
-      TRY.
-          ri_page = zcl_abapgit_gui_page_code_insp=>create(
-            ii_repo                  = li_repo
-            iv_raise_when_no_results = abap_true
-            iv_changed_by            = lv_user
-            ii_obj_filter            = ii_obj_filter ).
-
-        CATCH zcx_abapgit_exception.
-          lv_sci_result = zif_abapgit_definitions=>c_sci_result-passed.
-      ENDTRY.
+      ri_page = zcl_abapgit_gui_page_code_insp=>create(
+        ii_repo                  = li_repo
+        iv_skip_when_no_results  = abap_true
+        iv_changed_by            = lv_user
+        ii_obj_filter            = ii_obj_filter ).
+      IF ri_page IS INITIAL.
+        lv_sci_result = zif_abapgit_definitions=>c_sci_result-passed.
+      ENDIF.
 
     ENDIF.
 
@@ -567,7 +563,7 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
 
     lt_r_trkorr = zcl_abapgit_ui_factory=>get_popups( )->popup_select_wb_tc_tr_and_tsk( ).
 
-    ro_filter = NEW #( ).
+    CREATE OBJECT ro_filter.
     ro_filter->set_filter_values( iv_package  = li_repo->get_package( )
                                   it_r_trkorr = lt_r_trkorr ).
 
@@ -647,7 +643,7 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
     IF iv_line CO '0123456789'.
       lv_line_number = iv_line.
     ENDIF.
-    lv_new_window = xsdbool( iv_new_window IS NOT INITIAL ).
+    lv_new_window = boolc( iv_new_window IS NOT INITIAL ).
 
     TRY.
         li_html_viewer = zcl_abapgit_ui_core_factory=>get_html_viewer( ).
@@ -889,7 +885,7 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
     lt_r_trkorr = zcl_abapgit_ui_factory=>get_popups( )->popup_select_wb_tc_tr_and_tsk( ).
     li_repo = zcl_abapgit_repo_srv=>get_instance( )->get( iv_key ).
     li_repo->refresh( ).
-    lo_obj_filter_trans = NEW #( ).
+    CREATE OBJECT lo_obj_filter_trans.
     lo_obj_filter_trans->set_filter_values( iv_package  = li_repo->get_package( )
                                             it_r_trkorr = lt_r_trkorr ).
 
@@ -977,7 +973,7 @@ CLASS zcl_abapgit_gui_router IMPLEMENTATION.
         ENDCASE.
       WHEN zif_abapgit_definitions=>c_action-zip_export.                      " Export repo as ZIP
         li_repo = zcl_abapgit_repo_srv=>get_instance( )->get( lv_key ).
-        li_log = NEW zcl_abapgit_log( ).
+        CREATE OBJECT li_log TYPE zcl_abapgit_log.
         li_log->set_title( 'Zip Export Log' ).
         lv_xstr = zcl_abapgit_zip=>encode_files( li_repo->get_files_local( li_log ) ).
         IF li_log->count( ) > 0.

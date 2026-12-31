@@ -489,7 +489,7 @@ CLASS zcl_abapgit_object_srvd IMPLEMENTATION.
         SELECT SINGLE srvdname FROM ('SRVDSRC') INTO lv_srvdname
           WHERE srvdname = ms_item-obj_name
             AND version IN ('A', 'I').
-        rv_bool = xsdbool( sy-subrc = 0 ).
+        rv_bool = boolc( sy-subrc = 0 ).
       CATCH cx_sy_dynamic_osql_semantics.
         rv_bool = abap_false.
     ENDTRY.

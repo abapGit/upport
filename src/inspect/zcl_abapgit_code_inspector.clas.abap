@@ -297,7 +297,9 @@ CLASS zcl_abapgit_code_inspector IMPLEMENTATION.
     IF sy-subrc <> 0.
       ls_code_inspector-package = iv_package.
 
-      ls_code_inspector-instance = NEW zcl_abapgit_code_inspector( iv_package = iv_package ).
+      CREATE OBJECT ls_code_inspector-instance TYPE zcl_abapgit_code_inspector
+        EXPORTING
+          iv_package = iv_package.
 
       INSERT ls_code_inspector INTO TABLE gt_code_inspector ASSIGNING <ls_code_inspector>.
     ENDIF.
@@ -337,6 +339,11 @@ CLASS zcl_abapgit_code_inspector IMPLEMENTATION.
 
     FIELD-SYMBOLS <ls_code_inspector> LIKE LINE OF gt_code_inspector.
 
+    IF ii_code_inspector IS NOT BOUND.
+      DELETE TABLE gt_code_inspector WITH TABLE KEY package = iv_package.
+      RETURN.
+    ENDIF.
+
     READ TABLE gt_code_inspector ASSIGNING <ls_code_inspector> WITH TABLE KEY package = iv_package.
     IF sy-subrc <> 0.
       ls_code_inspector-package = iv_package.
@@ -361,7 +368,7 @@ CLASS zcl_abapgit_code_inspector IMPLEMENTATION.
           FROM trdir
           WHERE name = is_obj-objname.
 
-        rv_skip = xsdbool( ls_program_type = 'I' ). " Include program.
+        rv_skip = boolc( ls_program_type = 'I' ). " Include program.
 
       WHEN OTHERS.
         rv_skip = abap_false.
@@ -410,12 +417,19 @@ CLASS zcl_abapgit_code_inspector IMPLEMENTATION.
           lo_timer   TYPE REF TO zcl_abapgit_timer,
           lx_error   TYPE REF TO zcx_abapgit_exception.
 
+    IF iv_save = abap_true.
+      CLEAR mv_success.
+    ENDIF.
+
     TRY.
         lo_set = create_objectset( ).
 
         lv_count = lines( lo_set->iobjlst-objects ).
         IF lv_count = 0.
           " no objects, nothing to check
+          IF iv_save = abap_true.
+            mv_success = abap_true.
+          ENDIF.
           RETURN.
         ENDIF.
 
@@ -438,7 +452,7 @@ CLASS zcl_abapgit_code_inspector IMPLEMENTATION.
 
         IF iv_save = abap_true.
           READ TABLE rt_list TRANSPORTING NO FIELDS WITH KEY kind = 'E'.
-          mv_success = xsdbool( sy-subrc <> 0 ).
+          mv_success = boolc( sy-subrc <> 0 ).
         ENDIF.
 
       CATCH zcx_abapgit_exception INTO lx_error.
