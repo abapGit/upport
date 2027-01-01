@@ -446,7 +446,7 @@ CLASS zcl_abapgit_object_ddls IMPLEMENTATION.
         SELECT SINGLE ddlname FROM ('DDDDLSRC') INTO lv_ddlname
           WHERE ddlname = ms_item-obj_name
             AND as4local IN ('A', 'N').
-        rv_bool = boolc( sy-subrc = 0 ).
+        rv_bool = xsdbool( sy-subrc = 0 ).
       CATCH cx_sy_dynamic_osql_semantics.
         rv_bool = abap_false.
     ENDTRY.
